@@ -1,0 +1,37 @@
+$ llama.cpp - github repo: ggml/include/gguf.h
+
+This file contains functionality related to *GGUF* files, the binary file format used by ggml.
+
+GGUF files have the following structure:
+code {
+1. File magic "GGUF" (4 bytes).
+2. File version (uint32_t).
+3. Number of ggml tensors in file (int64_t).
+4. Number of key-value-pairs in file (int64_t).
+5. For each KV pair:
+  1. The key (string).
+  2. The value type (gguf_type).
+  3a. If the value type is GGUF_TYPE_ARRAY:
+    1. The type of the array (gguf_type).
+    2. The number of elements in the array (uint64_t).
+    3. The binary representation of each element in the array.
+  3b. Otherwise:
+    1. The binary representation of the value.
+6. For each ggml tensor:
+  1. The tensor name (string).
+  2. The number of dimensions of the tensor (uint32_t).
+  3. For each dimension:
+    1. The size of the tensor in the dimension (int64_t).
+  4. The tensor data type (ggml_type).
+  5. The tensor data offset in the tensor data binary blob (uint64_t).
+7. The tensor data binary blob (optional, aligned).
+code }
+
+
+Strings are serialized as the string length (`uint64_t`) followed by the C string without the null terminator.
+
+All enums are stored as `int32_t`.
+
+All bool values are stored as `int8_t`.
+
+If the special key `"general.alignment"` (`uint32_t`) is defined it is used for alignment, otherwise `GGUF_DEFAULT_ALIGNMENT` is used.
