@@ -3,9 +3,67 @@ $ llama.cpp - github repo: include/llama.h
 
 `include/llama.h` defines the interface to the → development/AI/software/inference/llama_cpp library.
 
+{ Sections
+
+  The file is roughly divided into the following APIs:
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L697[NextN / speculative draft model queries]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L713[Adapters]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L777[Memory]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L851[State / sessions]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L960[Decoding]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1020[Extended batch API]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1182[NextN / speculative decoding API]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1233[Backend sampling API] (*Experimental*)
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1262[Vocab]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1301[Tokenization] (Thread safe)
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1352[Chat templates]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1377[Sampling API] (See also `src/llama-sampler.cpp`)
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1681[Model split]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1704[Performance utils]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L1739[Training]
+
+  In addition to these APIs, there is also (in imho a less structured way):
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L61[Types and parameters]
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L500[Backend initialization functions] (Helpers for getting default parameters)
+    • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L528[Model loading and query functions]
+
+
+}
+
+{ enum llama_vocab_type
+
+  Enumeration constants in `enum llama_vocab_type`:
+  table { ll
+    `LLAMA_VOCAB_TYPE_NONE` ☰ For models without vocab
+    `LLAMA_VOCAB_TYPE_SPM` ☰ LLaMA tokenizer based on byte-level BPE with byte fallback
+    `LLAMA_VOCAB_TYPE_BPE` ☰ GPT-2 tokenizer based on byte-level BPE
+    `LLAMA_VOCAB_TYPE_WPM` ☰ BERT tokenizer based on WordPiece
+    `LLAMA_VOCAB_TYPE_UGM` ☰ T5 tokenizer based on Unigram
+    `LLAMA_VOCAB_TYPE_RWKV` ☰ RWKV tokenizer based on greedy tokenization
+    `LLAMA_VOCAB_TYPE_PLAMO2` ☰ PLaMo-2 tokenizer based on Aho-Corasick with dynamic programming
+    `LLAMA_VOCAB_TYPE_TEST` ☰ Dummy tokenizer for testing: rolling hash of fixed-size chunks -> tokens, tokens -> hex
+    `LLAMA_VOCAB_TYPE_PLAMO3` ☰ PLaMo-3 tokenizer with pre-segmentation and dynamic programming
+  table }
+
+}
+{ enum llama_ftype
+
+ `enum llama_ftype` lists *model file types*, such as
+    • `LLAMA_FTYPE_ALL_F32`
+    • `LLAMA_FTYPE_MOSTLY_F16`
+    • `LLAMA_FTYPE_MOSTLY_Q4_0`
+    • `LLAMA_FTYPE_MOSTLY_Q4_1`
+    • `LLAMA_FTYPE_MOSTLY_Q3_K_M`
+    • `LLAMA_FTYPE_MOSTLY_IQ2_M`
+    •  *etc*
+
+
+}
 { llama_token
 
  `typedef int32_t llama_token`
+
+  Compare with `struct token` found as member in `struct llama_batch_ext`.
 
 }
 { struct llama_model_params
@@ -42,5 +100,72 @@ $ llama.cpp - github repo: include/llama.h
       • `llama_model_load_from_file()`
 
   }
+
+}
+{ struct llama_context_params
+
+  table { lll
+
+    `n_ctx` ☰ `uint32_t` ☰ text context size; 0 = from model
+    `n_batch` ☰ `uint32_t` ☰ logical maximum batch size that can be submitted to llama_decode
+    `n_ubatch` ☰ `uint32_t` ☰ physical maximum batch size
+    `n_seq_max` ☰ `uint32_t` ☰ maximum number of sequences (distinct states for recurrent models)
+    `n_rs_seq` ☰ `uint32_t` ☰ recurrent-state snapshots per sequence for rollback; 0 = no rollback. *Experimental*.
+    `n_outputs_max` ☰ `uint32_t` ☰ maximum outputs in a ubatch; 0 = n_batch
+    `n_outputs_max_per_seq` ☰ `uint32_t` ☰ maximum outputs per sequence; 0 = n_outputs_max
+    `n_threads` ☰ `int32_t` ☰ number of threads for generation
+    `n_threads_batch` ☰ `int32_t` ☰ number of threads for batch processing
+    `ctx_type` ☰ `enum llama_context_type` ☰ context type, e.g. MTP
+    `rope_scaling_type` ☰ `enum llama_rope_scaling_type` ☰ RoPE scaling type
+    `pooling_type` ☰ `enum llama_pooling_type` ☰ whether to pool embedding results by sequence ID
+    `attention_type` ☰ `enum llama_attention_type` ☰ attention type for embeddings
+    `flash_attn_type` ☰ `enum llama_flash_attn_type` ☰ when to enable Flash Attention
+    `rope_freq_base` ☰ `float` ☰ RoPE base frequency; 0 = from model
+    `rope_freq_scale` ☰ `float` ☰ RoPE frequency scaling factor; 0 = from model
+    `yarn_ext_factor` ☰ `float` ☰ YaRN extrapolation mix factor; negative = from model
+    `yarn_attn_factor` ☰ `float` ☰ YaRN magnitude scaling factor
+    `yarn_beta_fast` ☰ `float` ☰ YaRN low correction dimension
+    `yarn_beta_slow` ☰ `float` ☰ YaRN high correction dimension
+    `yarn_orig_ctx` ☰ `uint32_t` ☰ YaRN original context size
+    `cb_eval` ☰ `ggml_backend_sched_eval_callback` ☰ backend scheduler evaluation callback
+    `cb_eval_user_data` ☰ `void*` ☰ user data passed to the evaluation callback
+    `type_k` ☰ `enum ggml_type` ☰ data type for the K cache. *Experimental*.
+    `type_v` ☰ `enum ggml_type` ☰ data type for the V cache. *Experimental*.
+    `moe_cache_size` ☰ `size_t` ☰ device cache size in bytes for experts kept in host memory, split among devices like the layers; 0 = disabled. *Experimental*.
+    `moe_cache_cpu_share` ☰ `float` ☰ share of MoE cache misses computed on the CPU instead of uploaded; 0 = all uploaded. *Experimental*.
+    `abort_callback` ☰ `ggml_abort_callback` ☰ returning true aborts llama_decode; currently works only with CPU execution
+    `abort_callback_data` ☰ `void*` ☰ user data passed to the abort callback
+    `embeddings` ☰ `bool` ☰ extract embeddings, together with logits except when pooling type is not NONE
+    `offload_kqv` ☰ `bool` ☰ offload KQV operations, including the KV cache, to GPU
+    `no_perf` ☰ `bool` ☰ disable performance timing measurements
+    `op_offload` ☰ `bool` ☰ offload host tensor operations to device
+    `swa_full` ☰ `bool` ☰ use a full-size SWA cache; disabling it when n_seq_max > 1 can hurt performance
+    `kv_unified` ☰ `bool` ☰ use a unified buffer across input sequences for attention; disabling it may help when sequences do not share a large prefix
+    `samplers` ☰ `struct llama_sampler_seq_config*` ☰ backend sampler chain configuration; the caller must keep the sampler chains alive. *Experimental*.
+    `n_samplers` ☰ `size_t` ☰ number of sampler configurations. *Experimental*.
+    `ctx_other` ☰ `struct llama_context*` ☰ source, target, or parent context, e.g. for sharing results or memory between contexts
+
+  table }
+
+  See also the functions
+    • `llama_context_default_params()`
+    • `llama_init_from_model()`
+
+}
+{ struct llama_sampler
+
+  table { lll
+    `iface` ☰ `struct llama_sampler_i*` ☰
+     `ctx` ☰ `llama_sampler_context_t` ☰
+  table }
+
+  See also the function `llama_sampler_chain_init()`.
+
+}
+{ struct llama_sampler_chain_params
+
+  This struct has one member: `no_perf` (a `bool`) which indicates whtere performance timings are measured.
+
+  See also the function `llama_sampler_chain_default_params()`
 
 }
