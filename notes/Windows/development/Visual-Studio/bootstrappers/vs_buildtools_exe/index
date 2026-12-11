@@ -1,0 +1,47 @@
+$ vs_buildtools.exe
+
+{ Installing cl.exe
+
+  Prepare command line parameters
+code {
+$a = @()
+$a += '--passive'
+$a += '--norestart'
+$a += '--add' ; $a += 'Microsoft.VisualStudio.Component.VC.Tools.x86.x64'
+$a += '--add' ; $a += 'Microsoft.VisualStudio.Component.Windows11SDK.26100'
+$a += '--includeRecommended'
+code }
+ 
+  Start installation and wait for it to be finished:
+code {
+$p = start-process c:\downloaded\vs_buildtools.exe -passThru -argumentList $a
+$p.WaitForExit()
+while (Get-Process setup -errorAction silentlyContinue) { start-sleep 5 }
+code }
+
+  Set paths etc:
+code {
+& 'C:\Program Files (x86)\Microsoft Visual Studio\18\Insiders\Common7\Tools\Launch-VsDevShell.ps1'
+code }
+
+Create simple program for testing:
+echo @'
+#include <windows.h>
+int main(int argc, char *argv[]) {
+  MessageBox(0, "World", "Hello", 1);
+}
+'@ > $env:temp\x.c
+code }
+ 
+  Compile and link program:
+code {
+cl.exe /nologo   /c   $env:temp\x.c /Fo:$env:temp\x.obj
+cl.exe /nologo  $env:temp\x.obj user32.lib /Fe:$env:temp\x.exe
+code }
+
+  Start program:
+code {
+& $env:temp\x.exe
+code }
+
+}
