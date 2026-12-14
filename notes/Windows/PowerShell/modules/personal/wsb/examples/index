@@ -60,3 +60,24 @@ code }
   This is → https://github.com/microsoft/Windows-Sandbox/issues/68#issuecomment-2684473932[apparently necessary] to speed up installation.  
 
 }
+{ Parameter -unrestrictedExecutionPolicy
+
+ `-unrestrictedExecutionPolicy` → https://github.com/ReneNyffenegger/ps-module-wsb/blob/cc91fbe0b5451b845a3aed1d6c4b3f515c4d377e/Rene.wsb.psm1#L87-L89[executes]
+code }
+set-executionPolicy unrestricted
+code }
+
+  This parameter was introduced because scripts could not be run from a PowerShell session that was not started from the initial PowerShell process.
+
+}
+{ Parameter -overrideDns
+
+  In some sandboxes, the DNS server was misconfigured, likely because the host was running in a VPN (but I am not sure if this is really the reason).
+
+  With `-overrideDns`, the DNS server is set to the IP adress 1.1.1.1 by → https://github.com/ReneNyffenegger/ps-module-wsb/blob/cc91fbe0b5451b845a3aed1d6c4b3f515c4d377e/Rene.wsb.psm1#L91-L94[executing]
+code {
+ipconfig /flushdns
+nCommands += 'netsh interface ip set dnsservers "Ethernet" static 1.1.1.1
+code }
+
+}
