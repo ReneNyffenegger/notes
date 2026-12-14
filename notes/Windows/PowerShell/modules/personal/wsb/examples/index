@@ -38,3 +38,25 @@ These are a few examples for the PowerShell module `→ Windows/PowerShell/modul
   Note: when `-withNotepad` is used, the parameters `-psScript` and `-logonCommand` have no effect.
 
 }
+{ Mapping host folders into the sandbox
+
+  The following command copies `notepad.exe` into the sandbox and maps two host folders into the sandbox:
+code {
+start-wsb -withNotepad -mappedFolders @(
+   @{hostFolder=$pwd ; sandboxFolder='c:\host\curDir'; readOnly=$false},
+   @{hostFolder=$home; sandboxFolder='c:\host\home'  ; readOnly=$true }
+)
+code }
+
+}
+{ Parameter -disableSmartAppControl
+
+  The parameter → https://github.com/ReneNyffenegger/ps-module-wsb/blob/e275937aa296f22a33f52f661e56a13a86ef9478/Rene.wsb.psm1#L77-L83[`-disableSmartAppControl`] executes
+code {
+set-itemProperty HKLM:\SYSTEM\CurrentControlSet\Control\CI\Policy VerifiedAndReputablePolicyState 0
+ciTool.exe -r --json
+code }
+
+  This is → https://github.com/microsoft/Windows-Sandbox/issues/68#issuecomment-2684473932[apparently necessary] to speed up installation.  
+
+}
