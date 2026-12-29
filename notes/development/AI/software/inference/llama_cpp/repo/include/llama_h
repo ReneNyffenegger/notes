@@ -27,7 +27,6 @@ $ llama.cpp - github repo: include/llama.h
     • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L500[Backend initialization functions] (Helpers for getting default parameters)
     • → https://github.com/ggml-org/llama.cpp/blob/1579b02545/include/llama.h#L528[Model loading and query functions]
 
-
 }
 
 { enum llama_vocab_type
@@ -57,13 +56,17 @@ $ llama.cpp - github repo: include/llama.h
     • `LLAMA_FTYPE_MOSTLY_IQ2_M`
     •  *etc*
 
-
 }
 { llama_token
 
  `typedef int32_t llama_token`
 
   Compare with `struct token` found as member in `struct llama_batch_ext`.
+
+}
+{ llama_pos
+
+ `typedef int32_t llama_pos`
 
 }
 { struct llama_model_params
@@ -107,12 +110,12 @@ $ llama.cpp - github repo: include/llama.h
   table { lll
 
     `n_ctx` ☰ `uint32_t` ☰ text context size; 0 = from model
-    `n_batch` ☰ `uint32_t` ☰ logical maximum batch size that can be submitted to llama_decode
+    `n_batch` ☰ `uint32_t` ☰ logical maximum batch size that can be submitted to `llama_decode`.
     `n_ubatch` ☰ `uint32_t` ☰ physical maximum batch size
     `n_seq_max` ☰ `uint32_t` ☰ maximum number of sequences (distinct states for recurrent models)
     `n_rs_seq` ☰ `uint32_t` ☰ recurrent-state snapshots per sequence for rollback; 0 = no rollback. *Experimental*.
-    `n_outputs_max` ☰ `uint32_t` ☰ maximum outputs in a ubatch; 0 = n_batch
-    `n_outputs_max_per_seq` ☰ `uint32_t` ☰ maximum outputs per sequence; 0 = n_outputs_max
+    `n_outputs_max` ☰ `uint32_t` ☰ maximum outputs in a ubatch; 0 = `n_batch`
+    `n_outputs_max_per_seq` ☰ `uint32_t` ☰ maximum outputs per sequence; 0 = `n_outputs_max`
     `n_threads` ☰ `int32_t` ☰ number of threads for generation
     `n_threads_batch` ☰ `int32_t` ☰ number of threads for batch processing
     `ctx_type` ☰ `enum llama_context_type` ☰ context type, e.g. MTP
@@ -139,7 +142,7 @@ $ llama.cpp - github repo: include/llama.h
     `offload_kqv` ☰ `bool` ☰ offload KQV operations, including the KV cache, to GPU
     `no_perf` ☰ `bool` ☰ disable performance timing measurements
     `op_offload` ☰ `bool` ☰ offload host tensor operations to device
-    `swa_full` ☰ `bool` ☰ use a full-size SWA cache; disabling it when n_seq_max > 1 can hurt performance
+    `swa_full` ☰ `bool` ☰ use a full-size SWA cache; disabling it when `n_seq_max > 1` can hurt performance
     `kv_unified` ☰ `bool` ☰ use a unified buffer across input sequences for attention; disabling it may help when sequences do not share a large prefix
     `samplers` ☰ `struct llama_sampler_seq_config*` ☰ backend sampler chain configuration; the caller must keep the sampler chains alive. *Experimental*.
     `n_samplers` ☰ `size_t` ☰ number of sampler configurations. *Experimental*.
@@ -167,5 +170,10 @@ $ llama.cpp - github repo: include/llama.h
   This struct has one member: `no_perf` (a `bool`) which indicates whtere performance timings are measured.
 
   See also the function `llama_sampler_chain_default_params()`
+
+}
+{ struct llama_batch
+
+ `struct llama_batch` is deprecated in favor of `struct llama_batch_ext`.
 
 }

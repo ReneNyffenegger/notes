@@ -38,6 +38,8 @@ $ cmake -B build                       \
     -DCMAKE_BUILD_TYPE=Release
 code }
 
+? After this step, you might want to look into `build/CMakeCache.txt`.
+
 Compile the sources:
 code {
 $ time cmake --build build --config Release -j $(→ Linux/shell/commands/nproc)
@@ -49,6 +51,26 @@ Thus the shared objects do not necessarily need to be installed.
 code {
 $ readelf -d build/bin/llama-cli | grep -E 'RPATH|RUNPATH'
 $ ldd build/bin/llama-simple | grep $PWD
+code }
+
+? By default, CMake tries to install the binaries under `/usr/local`, if not specified otherwise (for example with configuring with `-DCMAKE_INSTALL_RPATH` in a previous step). Theferore, admin privileges are required:
+code {
+→ Linux/shell/commands/sudo cmake --install build
+code }
+
+Without admin privilages, the binaries can be installed to freely chosen directory with `--prefix`:
+code {
+cmake --install build --prefix "$HOME/llama.cpp"
+code }
+
+Installing locally, without `sudo`:
+code {
+cmake --install 
+code }
+
+Find the installed files with
+code {
+cat build/install_manifest.xt
 code }
 
 { Older notes
